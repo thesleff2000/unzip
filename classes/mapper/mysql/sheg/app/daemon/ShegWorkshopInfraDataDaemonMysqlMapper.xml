@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.haccp.shms.sheg.app.daemon.dao.mysql.ShegWorkshopInfraDataDaemonMysqlMapper">
+
+	<insert id="insertWorkshopInfraDataSp">
+  		INSERT INTO SHEG.INFRA_DATA(
+            WORKSHOP_INFRA_NO,            LIMIT_NO,
+            LIMIT_ITEM_CD,                SEND_YN,                      MESSAGE_CN,
+            MESURE_YMD,                   MESURE_TIME,                  MESURE_VALUE,
+            VRFC_YN,                      VRFC_DT,                      SECESSION_YN,
+            DIARY_RECORD_YN,              DIARY_RECORD_NO,              WRITER_NM,
+            IMPROVEMENT_YN,               IMPROVEMENT_DT,               IMPROVEMENT_CN,
+            REGER_ID,                     REGER_IP,                     REG_YMD,
+            REG_HMS,                      MDFR_ID,                      MDFR_IP,
+            MDFCN_YMD,                    MDFCN_HMS,                    TRSM_YN,
+            TRSM_DT,                      RCPTN_DT,                     RCPTN_MESSAGE_CN
+         )
+         SELECT
+            #{workshop_infra_no},									#{limit_no},
+            #{limit_item_cd},             					#{send_yn},                   							#{message_cn},
+            #{mesure_ymd},                					#{mesure_time},               							#{mesure_value},
+            #{vrfc_yn},                   					#{vrfc_dt},                   							#{secession_yn},
+            #{diary_record_yn},           					#{diary_record_no},           							#{writer_nm},
+           	#{improvement_yn},            					#{improvement_dt},            							#{improvement_cn},
+            #{reger_id},                 					#{reger_ip},                  							DATE_FORMAT(now(), '%Y%m%d') AS REG_YMD,
+            DATE_FORMAT(now(), '%H%i%s') AS REG_HMS,        #{mdfr_id},                   							#{mdfr_ip},
+            DATE_FORMAT(now(), '%Y%m%d') AS MDFCN_YMD, 		DATE_FORMAT(now(), '%H%i%s') AS MDFCN_HMS,              #{trsm_yn},
+            #{trsm_dt},                   					#{rcptn_dt},      										#{rcptn_message_cn}
+         FROM DUAL
+	</insert>
+
+	<update id="updateWorkshopInfraData">
+
+  		UPDATE SHEG.INFRA_DATA
+  		   SET SEND_YN = #{send_yn}
+  		   	, SECESSION_YN = #{secession_yn}
+  		   	, RCPTN_MESSAGE_CN = #{rcptn_message_cn}
+         WHERE INFRA_DATA_NO = #{infra_data_no}
+
+	</update>
+
+
+	<select id="getWorkshopLicensing" resultType="lowerKeyMap">
+		SELECT	LCNS_NO,		CO_NO,			INDUTY_CODE,
+   				INDUTY_NM,		LCNS_YMD,		PRODUCT_NM,
+		   		PRODUCT_TYPE
+		  FROM	SHEG.LICENSING
+		  LIMIT 1
+	</select>
+	
+	<select id="selectInfraInfo" resultType="lowerKeyMap">
+		SELECT *
+        FROM SHEG.WORKSHOP_INFRA A
+        WHERE WORKSHOP_INFRA_NO = #{workshop_infra_no}
+	</select>
+	
+	<update id="updateProdAndDetact">
+		/* updateProdAndDetact */
+		UPDATE SHEG.WORKSHOP_INFRA SET
+			MDFCN_YMD = #{mesure_ymd}
+			, MDFCN_HMS = #{mesure_time}
+			<if test="prod_quan != null and prod_quan != ''">
+				, PRDCTN_QNTT = #{prod_quan}
+			</if>
+			<if test="detect_quan != null and detect_quan != ''">
+				, DETECTION_QNTT = #{detect_quan}
+			</if>
+		WHERE 1=1
+		AND WORKSHOP_INFRA_NO = #{workshop_infra_no}
+	</update>
+	
+	<select id="selectWorkshopInfraByInfraId" resultType="lowerKeyMap">
+		SELECT * 
+		FROM SHEG.WORKSHOP_INFRA
+		WHERE 1=1
+		AND INFRA_CLASS_CD = #{ccp_type_cd}
+		AND INFRA_ID = #{infra_id}
+		AND USE_YN = 'Y'
+		ORDER BY REG_YMD DESC, REG_HMS DESC
+		LIMIT 1
+	</select>
+	
+	<update id="updateCbaSeq">
+		UPDATE SHEG.WORKSHOP_INFRA
+			SET CBA_SEQ = #{cba_seq}
+		WHERE 1=1
+		AND WORKSHOP_INFRA_NO = #{workshop_infra_no}
+	</update>
+	
+	<select id="selectLatestInfraTime" resultType="lowerKeyMap">
+		SELECT 
+			ID.MESURE_YMD
+		    , ID.MESURE_TIME
+		    , STR_TO_DATE(CONCAT(ID.MESURE_YMD, ID.MESURE_TIME), '%Y%m%d%H%i%s')
+		    , TIMESTAMPDIFF(MINUTE, STR_TO_DATE(CONCAT(ID.MESURE_YMD, ID.MESURE_TIME), '%Y%m%d%H%i%s'), NOW()) AS MIN_DIFFERENCE
+		FROM INFRA_DATA ID
+		INNER JOIN 
+		WORKSHOP_INFRA WI
+		ON ID.WORKSHOP_INFRA_NO = WI.WORKSHOP_INFRA_NO
+		WHERE 1=1
+		AND WI.INFRA_CLASS_CD = #{ccp_type_cd}
+		AND ID.LIMIT_ITEM_CD = #{limit_item_cd}
+		ORDER BY ID.INFRA_DATA_NO DESC
+		LIMIT 1
+	</select>
+	
+	<update id="updateUpdownValue">
+		/* updateUpdownValue */
+		UPDATE SHEG.WORKSHOP_INFRA SET
+			UPDOWN_VALUE = #{updown_value}
+		WHERE 1=1
+		AND WORKSHOP_INFRA_NO = #{workshop_infra_no}
+	</update>
+
+	<select id="selectLatestDoorStatus" resultType="lowerKeyMap">
+		/* selectLatestDoorStatus */
+		SELECT
+			MESURE_VALUE, 
+			MESURE_YMD
+		FROM SHEG.INFRA_DATA
+		WHERE 1=1
+		AND WORKSHOP_INFRA_NO = #{workshop_infra_no}
+		AND LIMIT_ITEM_CD = #{limit_item_cd}
+		ORDER BY INFRA_DATA_NO DESC
+		LIMIT 1
+	</select>
+
+	<delete id="deleteOldInfraData">
+		/* deleteOldInfraData */
+		DELETE FROM SHEG.INFRA_DATA
+		WHERE STR_TO_DATE(REG_YMD, '%Y%m%d') <![CDATA[<]]> STR_TO_DATE(#{old_ymd}, '%Y%m%d')
+	</delete>
+	
+	<insert id="insertTemperatureData">
+		/* insertTemperatureData */
+		INSERT INTO SHEG.INFRA_DATA(
+			WORKSHOP_INFRA_NO,        LIMIT_NO,
+			LIMIT_ITEM_CD,            SEND_YN,                     MESSAGE_CN,
+			MESURE_YMD,               MESURE_TIME,                 MESURE_VALUE,
+			SECESSION_YN,             REGER_ID,                    REGER_IP,
+			REG_YMD,                  REG_HMS,                     MDFR_ID,
+			MDFR_IP,                  MDFCN_YMD,                   MDFCN_HMS
+		)
+		SELECT
+			(SELECT WORKSHOP_INFRA_NO FROM SHEG.WORKSHOP_INFRA 
+			 WHERE INFRA_CLASS_CD = #{ccp_type_cd} 
+			 AND USE_YN = 'Y' 
+			 ORDER BY REG_YMD DESC, REG_HMS DESC LIMIT 1) AS WORKSHOP_INFRA_NO,
+			(SELECT LIMIT_NO FROM SHEG.WORKSHOP_INFRA_LIMIT
+			 WHERE LIMIT_ITEM_CD = #{limit_item_cd}
+			 ORDER BY REG_YMD DESC, REG_HMS DESC LIMIT 1) AS LIMIT_NO,
+			#{limit_item_cd},         'N',                        '냉장고 온도 측정',
+			DATE_FORMAT(NOW(), '%Y%m%d'), DATE_FORMAT(NOW(), '%H%i%s'), #{mesure_value},
+			#{secession_yn},          'SYSTEM',                   '127.0.0.1',
+			DATE_FORMAT(NOW(), '%Y%m%d'), DATE_FORMAT(NOW(), '%H%i%s'), 'SYSTEM',
+			'127.0.0.1',             DATE_FORMAT(NOW(), '%Y%m%d'), DATE_FORMAT(NOW(), '%H%i%s')
+		FROM DUAL
+	</insert>
+</mapper>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.haccp.shms.sheg.app.daemon.dao.oracle.ShegWorkshopTransDaemonMapper">
+
+	<!-- 인프라 작업장전송정보 현황 -->
+	<select id="getWorkshopInfraTransList" resultType="lowerKeyMap">
+        SELECT A.INFRA_NO, A.ABATT_CODE,
+               XGRADE.PKG_ABATT.GET_ABATTINFO_FN(A.ABATT_CODE, 'ABATT_NM') AS ABATT_NM,
+               A.INFRA_TYPE,
+               A.INFRA_CLASS_CD, A.INFRA_NM, A.INFRA_ID,
+               A.REF_INFRA_NO, A.INSTALL_PLACE_NM, A.COMMUNICATION_METHOD_TYPE,
+               A.COMMUNICATION_SEQ, A.INFRA_IP, A.INFRA_SERVICE_PORT,
+               A.CONNECTION_URL, A.USE_NM, A.INFORMLINKING_TARGET_TYPE,
+               A.INFORMLINKING_TARGET_YN,
+               B.WORKSHOP_TRANS_NO,
+               B.TRANS_NM,
+               B.RECEIVE_INFRA_NO, XGRADE.PKG_WORKSHOP.GET_INFRAINFO_FN(B.RECEIVE_INFRA_NO, 'INFRA_NM') AS RECEIVE_INFRA_NM,
+               B.TRANS_INTERVAL_UNIT, XGRADE.GET_CODENM_FN(B.TRANS_INTERVAL_UNIT, 'TRANS_INTERVAL_UNIT') AS TRANS_INTERVAL_UNIT_NM,
+               B.TRANS_INTERVAL_VALUE, B.TRANS_DELIMITER_VALUE,
+               B.TRANS_TYPE, XGRADE.GET_CODENM_FN(B.TRANS_TYPE, 'TRANS_TYPE') AS TRANS_TYPE_NM,
+               B.TRANS_DESC,
+               B.AUTO_CONNECT_YN, B.CONNECT_RETRY_CNT, B.COMMUNICATION_CONNECT_YN,
+               B.COMMUNICATION_RESULT_CODE, B.COMMUNICATION_RESULT_MESSAGE, B.LAST_CONNECT_YMDHMS,
+               B.HEALTH_CHECK_YN, B.HEALTH_CHECK_YMDHMS,
+               B.ATTACH_FILE_NO,
+               B.START_YMD, B.END_YMD, XGRADE.GET_DISPDATERM_FN(B.START_YMD, B.END_YMD) AS USE_DATERM,
+               B.USE_YN, B.ETC_INFO,
+               B.REGER_ID, B.REGER_IP, B.REG_YMD,
+               B.REG_HMS, B.MODER_ID, B.MODER_IP,
+               B.MOD_YMD, B.MOD_HMS
+          FROM XGRADE.WORKSHOP_INFRA A, XGRADE.WORKSHOP_TRANS B
+         WHERE A.ABATT_CODE = B.ABATT_CODE
+           AND A.INFRA_NO   = B.SEND_INFRA_NO
+           AND A.ABATT_CODE = #{abatt_code}
+	   <if test="@com.xcoredata.framework.util.StringUtil@isNotEmpty(informlinking_target_yn)">
+	   	   AND A.INFORMLINKING_TARGET_YN		= #{informlinking_target_yn}
+	   </if>
+	  ORDER BY A.COMMUNICATION_SEQ ASC
+	</select>
+
+	<!-- 인프라 작업장전송정보 -->
+	<select id="getWorkshopInfraTrans" resultType="lowerKeyMap">
+        SELECT A.INFRA_NO, A.ABATT_CODE,
+               XGRADE.PKG_ABATT.GET_ABATTINFO_FN(A.ABATT_CODE, 'ABATT_NM') AS ABATT_NM,
+               A.INFRA_TYPE,
+               A.INFRA_CLASS_CD, A.INFRA_NM, A.INFRA_ID,
+               A.REF_INFRA_NO, A.INSTALL_PLACE_NM, A.COMMUNICATION_METHOD_TYPE,
+               A.COMMUNICATION_SEQ, A.INFRA_IP, A.INFRA_SERVICE_PORT,
+               A.CONNECTION_URL, A.USE_NM, A.INFORMLINKING_TARGET_TYPE,
+               A.INFORMLINKING_TARGET_YN,
+               B.WORKSHOP_TRANS_NO,
+               B.TRANS_NM,
+               B.RECEIVE_INFRA_NO, XGRADE.PKG_WORKSHOP.GET_INFRAINFO_FN(B.RECEIVE_INFRA_NO, 'INFRA_NM') AS RECEIVE_INFRA_NM,
+               B.TRANS_INTERVAL_UNIT, XGRADE.GET_CODENM_FN(B.TRANS_INTERVAL_UNIT, 'TRANS_INTERVAL_UNIT') AS TRANS_INTERVAL_UNIT_NM,
+               B.TRANS_INTERVAL_VALUE, B.TRANS_DELIMITER_VALUE,
+               B.TRANS_TYPE, XGRADE.GET_CODENM_FN(B.TRANS_TYPE, 'TRANS_TYPE') AS TRANS_TYPE_NM,
+               B.TRANS_DESC,
+               B.AUTO_CONNECT_YN, B.CONNECT_RETRY_CNT, B.COMMUNICATION_CONNECT_YN,
+               B.COMMUNICATION_RESULT_CODE, B.COMMUNICATION_RESULT_MESSAGE, B.LAST_CONNECT_YMDHMS,
+               B.HEALTH_CHECK_YN, B.HEALTH_CHECK_YMDHMS,
+               B.ATTACH_FILE_NO,
+               B.START_YMD, B.END_YMD, XGRADE.GET_DISPDATERM_FN(B.START_YMD, B.END_YMD) AS USE_DATERM,
+               B.USE_YN, B.ETC_INFO,
+               B.REGER_ID, B.REGER_IP, B.REG_YMD,
+               B.REG_HMS, B.MODER_ID, B.MODER_IP,
+               B.MOD_YMD, B.MOD_HMS
+          FROM XGRADE.WORKSHOP_INFRA A, XGRADE.WORKSHOP_TRANS B
+         WHERE A.ABATT_CODE = B.ABATT_CODE
+           AND A.INFRA_NO   = B.SEND_INFRA_NO
+           AND A.ABATT_CODE = #{abatt_code}
+		   <if test="@com.xcoredata.framework.util.StringUtil@isNotEmpty(infra_id)">
+		   		 AND A.INFRA_ID   = #{infra_id}
+		   </if>
+	</select>
+
+	<!-- 작업장 전송정보  -->
+	<select id="getWorkshopTrans" parameterType="string" resultType="lowerKeyMap">
+		SELECT WORKSHOP_TRANS_NO, ABATT_CODE, TRANS_NM,
+		      SEND_INFRA_NO, RECEIVE_INFRA_NO, TRANS_INTERVAL_UNIT,
+		      TRANS_INTERVAL_VALUE, TRANS_DELIMITER_VALUE, TRANS_TYPE,
+		      TRANS_DESC, AUTO_CONNECT_YN, CONNECT_RETRY_CNT,
+		      COMMUNICATION_CONNECT_YN, COMMUNICATION_RESULT_CODE, COMMUNICATION_RESULT_MESSAGE,
+		      LAST_CONNECT_YMDHMS,
+		      HEALTH_CHECK_YN, HEALTH_CHECK_YMDHMS,
+		      ATTACH_FILE_NO, START_YMD,
+		      END_YMD, USE_YN, ETC_INFO,
+		      REGER_ID, REGER_IP, REG_YMD,
+		      REG_HMS, MODER_ID, MODER_IP,
+		      MOD_YMD, MOD_HMS
+		  FROM XGRADE.WORKSHOP_TRANS
+		 WHERE WORKSHOP_TRANS_NO = #{workshop_trans_no}
+	</select>
+
+	<!-- 도체번호 RF스캔, 도체번호 카운터 인식 시 요청 후 도체번호 제공 -->
+	<select id="getCarcassnoMakingInfo" parameterType="string" resultType="lowerKeyMap">
+		SELECT XGRADE.PKG_PORKVILLPIG.GET_CARCASSNOMAKINGINFO_FN(#{carcassno_tag_no}, #{carcassno_counter_no}, SYSDATE, #{abatt_code}, #{slaughter_ymd}) AS CARCASS_NO
+		  FROM DUAL
+	</select>
+
+
+	<!-- 이력번호 RF스캔, 이력번호 광센서 인식 시 요청 후 이력마킹정보 제공 -->
+	<select id="getPignoMakingInfo" parameterType="string" resultType="lowerKeyMap">
+		SELECT XGRADE.PKG_PORKVILLPIG.GET_PIGNOMAKINGINFO_FN(#{pigno_tag_no}, #{pigno_count_no}, #{pigno_count_value}, #{carcass_no}, #{grade_display_yn}, SYSDATE, #{abatt_code}, #{slaughter_ymd}) AS PIGNO_MAKING_INFO
+		  FROM DUAL
+	</select>
+
+	<!--  이력마킹유형정보 제공 -->
+	<select id="getAbattBaseinformInfo" parameterType="string" resultType="lowerKeyMap">
+		SELECT XGRADE.PKG_ABATT.GET_BASEINFO_FN(#{abatt_code}, #{slaughter_ymd}, #{info_type}) AS ABATT_BASE_INFO
+          FROM DUAL
+	</select>
+
+
+	<!-- 도축ERP 전송 정보 제공 -->
+	<select id="getSlaughterERPSendInfo" parameterType="string" resultType="lowerKeyMap">
+		SELECT XGRADE.PKG_PORKVILLERP.GET_SENDERPINFO_FN(#{data_type}, #{dml_type}, #{abatt_code}, #{slaughter_ymd}, #{carcass_no}) AS SLAUGHTERERP_SEND_INFO
+		  FROM DUAL
+	</select>
+
+	<insert id="insertWorkshopTranslog">
+		INSERT INTO XGRADE.WORKSHOP_TRANSLOG (
+		      WORKSHOP_TRANSLOG_NO,
+		      WORKSHOP_TRANS_NO, LOG_YMD,
+		      LOG_HMS, COMMUNICATION_CONNECT_YN, COMMUNICATION_RESULT_CODE,
+		      COMMUNICATION_RESULT_MESSAGE, REGER_ID, REGER_IP)
+		SELECT LPAD(WORKSHOP_TRANSLOG_SEQ.NEXTVAL, 8, '0') AS WORKSHOP_TRANSLOG_NO,
+		       #{workshop_trans_no}, TO_CHAR(SYSDATE, 'YYYYMMDD') AS LOG_YMD,
+		      TO_CHAR(SYSDATE, 'HH24MISS') AS LOG_HMS,
+		      #{communication_connect_yn}, #{communication_result_code},
+		      #{communication_result_message}, #{reger_id}, #{reger_ip}
+		  FROM DUAL
+	</insert>
+
+	<!-- 통신대상 인프라 통신 체크 수정 -->
+	<update id="updateWorkshopTransByConnect">
+		UPDATE XGRADE.WORKSHOP_TRANS
+		   SET COMMUNICATION_CONNECT_YN     = #{communication_connect_yn},
+		       COMMUNICATION_RESULT_CODE    = #{communication_result_code},
+		       COMMUNICATION_RESULT_MESSAGE = #{communication_result_message},
+		       LAST_CONNECT_YMDHMS          = #{last_connect_ymdhms},
+		       MODER_ID                     = #{moder_id},
+		       MODER_IP                     = #{moder_ip},
+		       MOD_YMD                      = TO_CHAR(SYSDATE, 'YYYYMMDD'),
+		       MOD_HMS                      = TO_CHAR(SYSDATE, 'HH24MISS')
+		 WHERE WORKSHOP_TRANS_NO            = #{workshop_trans_no}
+	</update>
+
+	<!-- 통신대상 인프라 헬스 체크 수정 -->
+	<update id="updateWorkshopTransByHealth">
+		UPDATE XGRADE.WORKSHOP_TRANS
+		   SET HEALTH_CHECK_YN     			= #{health_check_yn},
+		       HEALTH_CHECK_YMDHMS          = #{health_check_ymdhms},
+		       HEALTH_ERROR_YMDHMS          = #{health_error_ymdhms},
+		       MODER_ID                     = #{moder_id},
+		       MODER_IP                     = #{moder_ip},
+		       MOD_YMD                      = TO_CHAR(SYSDATE, 'YYYYMMDD'),
+		       MOD_HMS                      = TO_CHAR(SYSDATE, 'HH24MISS')
+		 WHERE WORKSHOP_TRANS_NO            = #{workshop_trans_no}
+	</update>
+
+
+	<!--  LPAD(NVL((SELECT MAX(WORKSHOP_TRANSDATA_NO)+1 FROM XGRADE.WORKSHOP_TRANSDATA), 1), 8, '0')  -->
+	<insert id="insertWorkshopTransdata">
+		<selectKey keyProperty="workshop_transdata_no" resultType="string" order="BEFORE">
+    		SELECT LPAD(WORKSHOP_TRANSDATA_SEQ.NEXTVAL, 8, '0') AS WORKSHOP_TRANSDATA_NO FROM DUAL
+  		</selectKey>
+		INSERT INTO XGRADE.WORKSHOP_TRANSDATA (
+		       WORKSHOP_TRANSDATA_NO, WORKSHOP_TRANS_NO, WORKSHOP_TRANS_SEQ, REF_WORKSHOPTRANSDATA_NO,
+		       SEND_YMD, SEND_HMSS, ABATT_CODE,
+		       SLAUGHTER_YMD, CARCASS_NO, JUDGE_NO,
+		       JUDGE_SEX_VALUE, CARCASS_WT, PIG_NO,
+		       LAST_GRADE_VALUE, GAMBLE_TAG_NO, SEND_SUCCESS_YN,
+		       SEND_RESULT_CODE, SEND_DATA_VALUE, RECEIVE_SUCCESS_YN,
+		       RECEIVE_RESULT_CODE, RECEIVE_YMD, RECEIVE_HMSS,
+		       RECEIVE_JUDGE_NO, RECEIVE_GAMBLETAG_NO, RECEIVE_DATA_VALUE,
+		       USE_YN, ETC_INFO, REGER_ID,
+		       REGER_IP, REG_YMD, REG_HMS,
+		       MODER_ID, MODER_IP, MOD_YMD,
+		       MOD_HMS)
+		SELECT #{workshop_transdata_no},
+		       #{workshop_trans_no},
+		       NVL((SELECT MAX(WORKSHOP_TRANS_SEQ)+1 FROM XGRADE.WORKSHOP_TRANSDATA
+		           WHERE REG_YMD = TO_CHAR(SYSDATE, 'YYYYMMDD') AND WORKSHOP_TRANS_NO = #{workshop_trans_no}
+		          ), 1) AS WORKSHOP_TRANS_SEQ,
+		       #{ref_workshoptransdata_no},
+		       TO_CHAR(SYSDATE, 'YYYYMMDD') AS SEND_YMD, #{send_hmss} AS SEND_HMSS, #{abatt_code} AS ABATT_CODE,
+		       #{slaughter_ymd} AS SLAUGHTER_YMD, #{carcass_no}, #{judge_no},
+		       #{judge_sex_value}, #{carcass_wt}, #{pig_no},
+		       #{last_grade_value}, #{gamble_tag_no}, #{send_success_yn},
+		       #{send_result_code}, #{send_data_value}, #{receive_success_yn},
+		       #{receive_result_code}, TO_CHAR(SYSDATE, 'YYYYMMDD') AS RECEIVE_YMD, TO_CHAR(SYSDATE, 'HH24MISS') AS RECEIVE_HMSS,
+		       #{receive_judge_no}, #{receive_gambletag_no}, #{receive_data_value},
+		       'Y' AS USE_YN, #{etc_info}, #{reger_id},
+		       #{reger_ip},
+		       TO_CHAR(SYSDATE, 'YYYYMMDD') AS REG_YMD, TO_CHAR(SYSDATE, 'HH24MISS') AS REG_HMS,
+		       #{moder_id}, #{moder_ip},
+		       TO_CHAR(SYSDATE, 'YYYYMMDD') AS MOD_YMD, TO_CHAR(SYSDATE, 'HH24MISS') AS REG_HMS
+		  FROM DUAL
+	</insert>
+
+
+	<!-- 작업장 전송데이터 등록 -->
+	<insert id="mergeWorkshopTransdataSp" statementType="CALLABLE" >
+		<![CDATA[
+			{ call XGRADE.PKG_WORKSHOP.MERGE_TRANSDATA_SP(
+				#{p_param, 				mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_param_delimiter, 	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_code, 				mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_message, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_result_cnt,			mode=OUT, jdbcType=NUMERIC, javaType=java.math.BigDecimal},
+				#{r_pk_column, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String}) }
+		]]>
+	</insert>
+
+	<!-- 도축ERP 전송데이터 등록 -->
+	<insert id="mergeSlaughterErpSp" statementType="CALLABLE" >
+		<![CDATA[
+			{ call XGRADE.PKG_PORKVILLERP.RECEIVE_ERP_SP(
+				#{p_param, 				mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_param_delimiter, 	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_receive_data_value,	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_code, 				mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_message, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_result_cnt,			mode=OUT, jdbcType=NUMERIC, javaType=java.math.BigDecimal},
+				#{r_result_info, 		mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String}) }
+		]]>
+	</insert>
+
+
+	<!-- VCS2000 측정데이터  등록 -->
+	<insert id="insertVcs2000MesureDataSp" statementType="CALLABLE" >
+		<![CDATA[
+			{ call XGRADE.PKG_PORKVILLVCS.INSERT_MEASUREDATA_SP(
+				#{p_send_param, 		mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_receive_param, 		mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_param_delimiter, 	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_code, 				mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_message, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_result_cnt,			mode=OUT, jdbcType=NUMERIC, javaType=java.math.BigDecimal},
+				#{r_pk_column, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String}) }
+		]]>
+	</insert>
+
+	<!-- 등급판정 도체식별을 위한 도체RFID 확인 후 도축도체정보 수정 -->
+	<update id="updateCarcassStatusSp" statementType="CALLABLE" >
+		<![CDATA[
+			{ call XGRADE.PKG_PORKVILLSLAUGHTER.UPDATE_CARCASSSTATUS_SP(
+				#{p_param, 				mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_param_delimiter, 	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_code, 				mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_message, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_result_cnt,			mode=OUT, jdbcType=NUMERIC, javaType=java.math.BigDecimal},
+				#{r_pk_column, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String}) }
+		]]>
+	</update>
+
+
+	<!-- 도체 도체중 계근정보 수정 -->
+	<update id="updatePigmakingprintSp" statementType="CALLABLE" >
+		<![CDATA[
+			{ call XGRADE.PKG_PORKVILLPIG.UPDATE_MAKINGPRINT_SP(
+				#{p_param, 				mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{p_param_delimiter, 	mode=IN , jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_code, 				mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_message, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String},
+				#{r_result_cnt,			mode=OUT, jdbcType=NUMERIC, javaType=java.math.BigDecimal},
+				#{r_pk_column, 			mode=OUT, jdbcType=VARCHAR, javaType=java.lang.String}) }
+		]]>
+	</update>
+
+
+
+</mapper>

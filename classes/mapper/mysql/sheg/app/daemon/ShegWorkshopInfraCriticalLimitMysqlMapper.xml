@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.haccp.shms.sheg.app.daemon.dao.mysql.ShegWorkshopInfraCriticalLimitMysqlMapper">
+
+	<select id="getCriticalLimit" resultType="lowerKeyMap">
+
+  		SELECT  A.INFRA_ID,
+				B.LIMITDTL_NO, 		B.LIMIT_NO, 							B.LIMIT_ITEM_CD,
+				B.LIMIT_ITEM_KIND,	B.MESURE_UNIT, 							B.MESURE_INTERVAL_VALUE,
+				B.BASE_VALUE,
+				IF(B.MIN_VALUE = "", 0, B.MIN_VALUE) AS MIN_VALUE,
+                IF(B.MAX_VALUE = "", 0, B.MAX_VALUE) AS MAX_VALUE,
+				B.WARNING_VALUE,	B.LIMIT_ITEM_DESC,						B.ETC_INFO,
+				B.USE_YN,			B.LCNS_NO,								B.WORKSHOP_INFRA_NO,
+				B.PRCS_DATA_NO
+		  FROM SHCM.WORKSHOP_INFRA A, (
+				SELECT  B.LIMITDTL_NO, 		B.LIMIT_NO, 		B.LIMIT_ITEM_CD,
+						B.LIMIT_ITEM_KIND,	B.MESURE_UNIT, 		B.MESURE_INTERVAL_VALUE,
+						B.BASE_VALUE,		B.MIN_VALUE,		B.MAX_VALUE,
+						B.WARNING_VALUE,	B.LIMIT_ITEM_DESC,	B.ETC_INFO,
+						B.USE_YN,			B.LCNS_NO,			B.WORKSHOP_INFRA_NO,
+						A.PRCS_DATA_NO
+				  FROM SHCM.PROCESS_DATA A, SHCM.CRITICAL_LIMITDTL B
+				 WHERE A.LCNS_NO = #{lcns_no}
+				   AND A.PRCS_FINISH_STATUS = 'I'
+				   AND A.LIMIT_NO = B.LIMIT_NO
+			   ) B
+		 WHERE A.INFRA_ID = #{infra_id}
+		   AND A.WORKSHOP_INFRA_NO = B.WORKSHOP_INFRA_NO
+
+	</select>
+
+	<select id="getCriticalLimitList" resultType="lowerKeyMap">
+
+  		SELECT  A.INFRA_ID,
+				B.LIMITDTL_NO, 		B.LIMIT_NO, 							B.LIMIT_ITEM_CD,
+				B.LIMIT_ITEM_KIND,	B.MESURE_UNIT, 							B.MESURE_INTERVAL_VALUE,
+				B.BASE_VALUE,
+				IF(B.MIN_VALUE = "", 0, B.MIN_VALUE) AS MIN_VALUE,
+                IF(B.MAX_VALUE = "", 0, B.MAX_VALUE) AS MAX_VALUE,
+				B.WARNING_VALUE,	B.LIMIT_ITEM_DESC,						B.ETC_INFO,
+				B.USE_YN,			B.LCNS_NO,								A.WORKSHOP_INFRA_NO,
+				B.PRCS_DATA_NO
+		  FROM SHCM.WORKSHOP_INFRA A LEFT OUTER JOIN (
+				SELECT  B.LIMITDTL_NO, 		B.LIMIT_NO, 		B.LIMIT_ITEM_CD,
+						B.LIMIT_ITEM_KIND,	B.MESURE_UNIT, 		B.MESURE_INTERVAL_VALUE,
+						B.BASE_VALUE,		B.MIN_VALUE,		B.MAX_VALUE,
+						B.WARNING_VALUE,	B.LIMIT_ITEM_DESC,	B.ETC_INFO,
+						B.USE_YN,			B.LCNS_NO,			B.WORKSHOP_INFRA_NO,
+						A.PRCS_DATA_NO
+				  FROM SHCM.PROCESS_DATA A, SHCM.CRITICAL_LIMITDTL B
+				 WHERE A.LCNS_NO = #{lcns_no}
+				   AND A.PRCS_FINISH_STATUS = 'I'
+				   AND A.USE_YN = 'Y'
+				   AND A.LIMIT_NO = B.LIMIT_NO
+			   ) B
+			ON A.WORKSHOP_INFRA_NO = B.WORKSHOP_INFRA_NO
+		 WHERE 1 = 1
+		   AND A.LCNS_NO = #{lcns_no}
+		   AND A.INFRA_ID IN
+		   <foreach collection="infra_id" item="type" index="index"  open="(" close=")" separator=",">
+           		#{type}
+           </foreach>
+	</select>
+
+</mapper>
